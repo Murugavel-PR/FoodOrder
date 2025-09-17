@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register Form</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: paleturquoise;
+      font-family: Arial, sans-serif;
+    }
+
+    .User {
+      padding: 20px;
+      background-color: beige;
+      border-radius: 8px;
+      border-style: ridge;
+      width: 350px;
+    }
+
+    table {
+      width: 100%;
+    }
+
+    .User input[type="text"],
+    .User input[type="email"],
+    .User input[type="password"] {
+      padding: 10px;
+      width: 95%;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .User input[type="submit"] {
+      padding: 10px;
+      width: 100%;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .User input[type="submit"]:hover {
+      background-color: #0056b3;
+    }
+
+    .User a {
+      color: blue;
+      text-decoration: none;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .message {
+      text-align: center;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <form onsubmit="return validateAndRegister(event)">
+    <div class="User">
+      <h2>Register Form</h2>
+      <table>
+        <tr>
+          <td>Name</td>
+          <td><input type="text" id="name" required></td>
+        </tr>
+        <tr>
+          <td>Email</td>
+          <td><input type="email" id="email" required></td>
+        </tr>
+        <tr>
+          <td>Phone No</td>
+          <td><input type="text" id="phone" required></td>
+        </tr>
+        <tr>
+          <td>Password</td>
+          <td><input type="password" id="password" required></td>
+        </tr>
+        <tr>
+          <td>Confirm</td>
+          <td><input type="password" id="confirm" required></td>
+        </tr>
+      </table>
+      <br>
+      <input type="submit" value="Register">
+      <div class="message" id="reg-message"></div>
+      <br>
+      <div style="text-align: center;">
+        Already have an account? <a href="foodlogin.html">Login</a>
+      </div>
+    </div>
+  </form>
+
+  <script>
+    function validateAndRegister(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const confirm = document.getElementById("confirm").value.trim();
+      const message = document.getElementById("reg-message");
+
+      message.textContent = "";
+
+      if (!name || !email || !phone || !password || !confirm) {
+        message.textContent = "Please fill in all fields.";
+        message.style.color = "red";
+        return false;
+      }
+
+      if (password !== confirm) {
+        message.textContent = "Passwords do not match.";
+        message.style.color = "red";
+        return false;
+      }
+
+      fetch("http://localhost:3000/api/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          password
+        })
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Registration failed.");
+        return res.json();
+      })
+      .then(data => {
+        message.style.color = "green";
+        message.textContent = "Registered successfully! Redirecting...";
+        setTimeout(() => window.location.href = "foodlogin.html", 2000);
+      })
+      .catch(err => {
+        message.style.color = "red";
+        message.textContent = "Registration error. Try again.";
+        console.error(err);
+      });
+
+      return false;
+    }
+  </script>
+
+</body>
+</html>

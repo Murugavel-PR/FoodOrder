@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Place Order</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: darkseagreen;
+      padding: 20px;
+    }
+
+    .order-container {
+      background: blanchedalmond;
+      padding: 20px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      border-radius: 8px;
+    }
+
+    .order-container h2 {
+      text-align: center;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="datetime-local"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .btn {
+      background-color: #28a745;
+      color: white;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .btn:hover {
+      background-color: #218838;
+    }
+
+    #orderMsg {
+      margin-top: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="order-container">
+    <h2>Place Your Order</h2>
+    <form id="orderForm" onsubmit="return placeOrder()">
+      <label>Food_Item</label>
+      <input type="text" id="Food_Item" readonly />
+
+      <label>Price (₹)</label>
+      <input type="number" id="Price" readonly />
+
+      <label>Quantity</label>
+      <input type="number" id="Quantity" value="1" min="1" onchange="updateTotal()" />
+
+      <label>Total (₹)</label>
+      <input type="number" id="Total" readonly />
+
+      <label>Your_Name</label>
+      <input type="text" id="Your_Name" required />
+
+      <label>Phone_Number</label>
+      <input type="text" id="Phone_Number" required />
+
+      <label>Delivery_Location</label>
+      <input type="text" id="Delivery_Location" required />
+
+      <label>Delivery Time</label>
+      <input type="datetime-local" id="deliveryTime" required />
+
+      <input type="submit" class="btn" value="Confirm Order" />
+    </form>
+    <div id="orderMsg"></div>
+  </div>
+
+  <script>
+    const item = JSON.parse(localStorage.getItem("selectedItem"));
+
+    if (item) {
+      document.getElementById("Food_Item").value = item.name;
+      document.getElementById("Price").value = item.price;
+      document.getElementById("Total").value = item.price;
+    }
+
+    function updateTotal() {
+      const qty = parseInt(document.getElementById("Quantity").value) || 1;
+      const price = parseInt(document.getElementById("Price").value) || 0;
+      document.getElementById("Total").value = qty * price;
+    }
+
+    function placeOrder() {
+      const orderDetails = {
+        Food_Item: document.getElementById("Food_Item").value,
+        Price: parseInt(document.getElementById("Price").value),
+        Quantity: parseInt(document.getElementById("Quantity").value),
+        Total: parseInt(document.getElementById("Total").value),
+        Your_Name: document.getElementById("Your_Name").value,
+        Phone_Number: document.getElementById("Phone_Number").value,
+        Delivery_Location: document.getElementById("Delivery_Location").value,
+        time: document.getElementById("deliveryTime").value
+      };
+
+      fetch("http://localhost:3000/api/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(orderDetails)
+      })
+      .then(res => res.json())
+      .then(response => {
+        alert(response.message || "Order placed successfully!");
+        document.getElementById("orderForm").reset();
+        document.getElementById("orderMsg").innerText = response.message;
+      })
+      .catch(err => {
+        console.error("Error placing order:", err);
+        alert("Order failed. Try again.");
+      });
+
+      return false;
+    }
+  </script>
+</body>
+</html>

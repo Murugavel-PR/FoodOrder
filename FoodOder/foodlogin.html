@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <style>
+        body {
+            height: 100vh;
+            background-color: paleturquoise;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+
+        .Login-Box {
+            padding: 40px;
+            background-color: beige;
+            border-radius: 8px;
+            border: 2px ridge gray;
+            width: 300px;
+            text-align: center;
+        }
+
+        .Login-Box input[type="email"],
+        .Login-Box input[type="password"] {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .Login-Box input[type="submit"] {
+            padding: 10px;
+            width: 100%;
+            background-color: #28a745;
+            color: white;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .Login-Box input[type="submit"]:hover {
+            background-color: #218838;
+        }
+
+        .Login-Box a {
+            color: blue;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="Login-Box">
+    <h2>Login</h2>
+    <form onsubmit="return loginUser(event)">
+        <input type="email" id="email" placeholder="Enter your email" required><br>
+        <input type="password" id="password" placeholder="Enter your password" required><br>
+        <input type="submit" value="Login"><br><br>
+        <div>
+            Don’t have an account? <a href="register.html">Register</a>
+        </div>
+        <p id="message"></p> <!-- Added for displaying messages -->
+    </form>
+</div>
+
+<script>
+    function loginUser(event) {
+        event.preventDefault(); // Prevent form from submitting normally
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const message = document.getElementById("message");
+
+        fetch("http://localhost:3000/api/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email,
+                password
+            })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Login failed.");
+            return res.json();
+        })
+        .then(data => {
+            message.style.color = "green";
+            message.textContent = "Login successful! Redirecting...";
+            setTimeout(() => {
+                window.location.href = "homepage.html";
+            }, 1500);
+        })
+        .catch(error => {
+            message.style.color = "red";
+            message.textContent = error.message;
+        });
+
+        return false;
+    }
+</script>
+
+</body>
+</html>
